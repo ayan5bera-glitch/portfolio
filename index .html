@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayan Bera — Video Editor &amp; Motion Graphics Artist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#12141A;
+    --bg-panel:#1B1E27;
+    --bg-panel-2:#20232E;
+    --line:#2E323E;
+    --amber:#E8A33D;
+    --teal:#3FA9A4;
+    --text:#EDEAE3;
+    --muted:#8B909C;
+    --font-display:'Bebas Neue', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    background:var(--bg-deep);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;}
+
+  ::selection{background:var(--amber); color:#12141A;}
+
+  /* ---------- Film grain / texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:0.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Timeline nav (signature element) ---------- */
+  .timeline-nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(18,20,26,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .timeline-track{
+    position:relative;
+    display:flex;
+    align-items:center;
+    height:56px;
+    padding:0 20px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .timeline-track::-webkit-scrollbar{display:none;}
+  .timeline-track::before{
+    content:'';
+    position:absolute;
+    left:20px; right:20px; top:50%;
+    height:2px;
+    background:var(--line);
+    transform:translateY(-50%);
+    z-index:0;
+  }
+  .timeline-nav .brand{
+    font-family:var(--font-mono);
+    font-size:0.7rem;
+    letter-spacing:0.15em;
+    color:var(--amber);
+    white-space:nowrap;
+    padding-right:24px;
+    margin-right:8px;
+    border-right:1px solid var(--line);
+  }
+  .marker{
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center;
+    gap:4px;
+    background:transparent; border:none; cursor:pointer;
+    padding:6px 16px;
+    font-family:var(--font-mono);
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .marker .tc{ font-size:0.62rem; color:var(--muted); letter-spacing:0.05em;}
+  .marker .lbl{ font-size:0.72rem; color:var(--text); letter-spacing:0.08em; }
+  .marker .tick{
+    width:2px; height:8px; background:var(--line);
+    transition:background 0.2s;
+  }
+  .marker:hover .tick, .marker.active .tick{ background:var(--amber); }
+  .marker:hover .lbl, .marker.active .lbl{ color:var(--amber); }
+
+  section{ padding:120px 24px 100px; position:relative; }
+  .wrap{ max-width:1100px; margin:0 auto; }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    color:var(--teal);
+    text-transform:uppercase;
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:24px; height:1px; background:var(--teal);
+  }
+
+  h1,h2,h3{ font-family:var(--font-display); font-weight:400; letter-spacing:0.01em; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top:140px;
+    position:relative;
+  }
+  .hero-frame{
+    position:absolute; inset:24px; top:96px; bottom:24px;
+    border:1px solid var(--line);
+    pointer-events:none;
+  }
+  .hero-frame::before, .hero-frame::after{
+    content:''; position:absolute; width:14px; height:14px;
+    border:2px solid var(--amber);
+  }
+  .hero-frame::before{ top:-2px; left:-2px; border-right:none; border-bottom:none; }
+  .hero-frame::after{ bottom:-2px; right:-2px; border-left:none; border-top:none; }
+
+  .rec-badge{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.1em;
+    color:var(--muted); margin-bottom:28px;
+  }
+  .rec-dot{
+    width:8px; height:8px; border-radius:50%; background:#e05555;
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .hero h1{
+    font-size:clamp(3.2rem, 11vw, 8rem);
+    line-height:0.92;
+    color:var(--text);
+  }
+  .hero h1 span{ color:var(--amber); }
+
+  .hero-role{
+    font-family:var(--font-mono);
+    font-size:clamp(0.85rem, 1.6vw, 1.05rem);
+    letter-spacing:0.12em;
+    color:var(--teal);
+    margin-top:22px;
+    text-transform:uppercase;
+  }
+  .hero-role .sep{ color:var(--line); margin:0 10px; }
+
+  .hero-desc{
+    max-width:520px;
+    color:var(--muted);
+    margin-top:26px;
+    font-size:1.05rem;
+  }
+
+  .scrub{
+    margin-top:56px;
+    display:flex; align-items:center; gap:16px;
+    font-family:var(--font-mono); font-size:0.75rem; color:var(--muted);
+  }
+  .scrub-bar{
+    flex:1; max-width:340px; height:3px; background:var(--line);
+    position:relative; border-radius:2px; overflow:hidden;
+  }
+  .scrub-bar::after{
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width:34%; background:linear-gradient(90deg, var(--teal), var(--amber));
+  }
+
+  /* ---------- Section headers ---------- */
+  .sec-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:24px; margin-bottom:56px; flex-wrap:wrap;
+  }
+  .sec-head h2{ font-size:clamp(2.4rem, 6vw, 4rem); }
+  .sec-num{ font-family:var(--font-mono); color:var(--muted); font-size:0.85rem; }
+
+  /* ---------- Reel / video section ---------- */
+  .reel-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:32px;
+  }
+  @media (max-width:820px){ .reel-grid{ grid-template-columns:1fr; } }
+
+  .clip{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .clip-monitor{
+    position:relative;
+    aspect-ratio:16/10;
+    background:#000;
+  }
+  .clip-monitor video{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .clip-hud{
+    position:absolute; top:12px; left:12px; right:12px;
+    display:flex; justify-content:space-between;
+    font-family:var(--font-mono); font-size:0.65rem;
+    color:rgba(237,234,227,0.85);
+    letter-spacing:0.05em;
+    pointer-events:none;
+    text-shadow:0 1px 3px rgba(0,0,0,0.8);
+  }
+  .clip-hud .rec{ display:flex; align-items:center; gap:6px; color:#ff6b6b; }
+  .clip-hud .rec-dot-sm{ width:6px; height:6px; border-radius:50%; background:#ff6b6b; }
+  .clip-body{ padding:22px 24px 26px; }
+  .clip-tag{
+    font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em;
+    color:var(--amber); text-transform:uppercase; margin-bottom:8px; display:block;
+  }
+  .clip-body h3{ font-size:1.7rem; letter-spacing:0.02em; margin-bottom:8px; }
+  .clip-body p{ color:var(--muted); font-size:0.92rem; }
+
+  /* ---------- Design gallery ---------- */
+  .design-grid{
+    display:grid; grid-template-columns:1.1fr 1fr; gap:32px;
+  }
+  @media (max-width:820px){ .design-grid{ grid-template-columns:1fr; } }
+
+  .frame-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .frame-img{
+    width:100%; aspect-ratio:3/4; overflow:hidden; background:#05060a;
+  }
+  .frame-img img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:saturate(1.05);
+  }
+  .frame-card .clip-body h3{ font-size:1.5rem; }
+
+  .design-side{ display:flex; flex-direction:column; gap:32px; }
+  .design-side .frame-img{ aspect-ratio:4/3; }
+
+  .design-grid-stack{ display:flex; flex-direction:column; gap:32px; }
+  .frame-img-wide{ aspect-ratio:16/9; }
+  @media (max-width:640px){ .frame-img-wide{ aspect-ratio:4/3; } }
+
+  /* ---------- Tracks (skills as NLE tracks) ---------- */
+  .track{
+    display:grid; grid-template-columns:180px 1fr;
+    border-top:1px solid var(--line);
+  }
+  .track:last-child{ border-bottom:1px solid var(--line); }
+  .track-label{
+    padding:22px 16px; font-family:var(--font-mono);
+    font-size:0.72rem; letter-spacing:0.08em; color:var(--muted);
+    text-transform:uppercase; display:flex; align-items:center;
+    border-right:1px solid var(--line);
+  }
+  .track-clips{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    padding:18px 20px;
+  }
+  .track-clip{
+    background:var(--bg-panel-2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--teal);
+    padding:8px 16px;
+    font-size:0.88rem;
+    border-radius:2px;
+    color:var(--text);
+  }
+  .track:nth-child(2) .track-clip{ border-left-color:var(--amber); }
+  .track:nth-child(3) .track-clip{ border-left-color:#c98bd9; }
+
+  /* ---------- Contact / slate ---------- */
+  .slate{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:48px;
+    position:relative;
+    overflow:hidden;
+  }
+  .slate::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:14px;
+    background:repeating-linear-gradient(-45deg, var(--bg-deep) 0 22px, var(--text) 22px 44px);
+    opacity:0.85;
+  }
+  .slate-inner{ margin-top:30px; }
+  .slate-row{
+    display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    padding:14px 0; border-bottom:1px dashed var(--line);
+    font-family:var(--font-mono); font-size:0.82rem;
+  }
+  .slate-row:last-child{ border-bottom:none; }
+  .slate-row .k{ color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; }
+  .slate-row .v a{ color:var(--amber); text-decoration:none; }
+  .slate-row .v a:hover{ text-decoration:underline; }
+
+  .contact-name{ font-size:clamp(2.6rem,7vw,4.4rem); margin-bottom:8px; }
+  .contact-desc{ color:var(--muted); max-width:460px; margin-bottom:8px; }
+
+  footer{
+    text-align:center; padding:40px 24px 60px;
+    font-family:var(--font-mono); font-size:0.7rem;
+    color:var(--muted); letter-spacing:0.08em;
+  }
+
+  a.button, button.button{
+    display:inline-flex; align-items:center; gap:10px;
+    background:transparent;
+    border:1px solid var(--amber);
+    color:var(--amber);
+    font-family:var(--font-mono);
+    font-size:0.78rem; letter-spacing:0.08em;
+    padding:12px 22px;
+    border-radius:2px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background 0.2s, color 0.2s;
+  }
+  a.button:hover{ background:var(--amber); color:#12141A; }
+
+  :focus-visible{ outline:2px solid var(--teal); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav class="timeline-nav">
+  <div class="timeline-track">
+    <span class="brand">AB_PORTFOLIO.PRJ</span>
+    <button class="marker active" data-target="#hero"><span class="tc">00:00:00</span><span class="tick"></span><span class="lbl">INTRO</span></button>
+    <button class="marker" data-target="#reel"><span class="tc">00:00:24</span><span class="tick"></span><span class="lbl">REEL</span></button>
+    <button class="marker" data-target="#design"><span class="tc">00:01:12</span><span class="tick"></span><span class="lbl">DESIGN</span></button>
+    <button class="marker" data-target="#skills"><span class="tc">00:02:03</span><span class="tick"></span><span class="lbl">SKILLS</span></button>
+    <button class="marker" data-target="#contact"><span class="tc">00:02:40</span><span class="tick"></span><span class="lbl">CONTACT</span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero-frame"></div>
+  <div class="wrap">
+    <div class="rec-badge"><span class="rec-dot"></span> NOW RECORDING — SHOWREEL 2026</div>
+    <h1>AYAN<br><span>BERA</span></h1>
+    <div class="hero-role">Video Editor <span class="sep">/</span> Motion Graphics <span class="sep">/</span> Graphic Design</div>
+    <p class="hero-desc">A passionate video editor and graphic designer, cutting footage into stories and building motion &amp; visuals that hold attention frame by frame.</p>
+    <div class="scrub">
+      <span>00:00</span>
+      <div class="scrub-bar"></div>
+      <span>SCROLL TO PLAY ▾</span>
+    </div>
+  </div>
+</section>
+
+<!-- REEL -->
+<section id="reel">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Showreel</div>
+        <h2>Cut &amp; Composited</h2>
+      </div>
+      <div class="sec-num">CLIPS — 02</div>
+    </div>
+
+    <div class="reel-grid">
+      <div class="clip">
+        <div class="clip-monitor">
+          <video src="motion-graphics-1.mp4" controls preload="metadata" playsinline></video>
+          <div class="clip-hud">
+            <span class="rec"><span class="rec-dot-sm"></span>CAM 01</span>
+            <span>1920×1080</span>
+          </div>
+        </div>
+        <div class="clip-body">
+          <span class="clip-tag">Motion Graphics</span>
+          <h3>Motion Reel</h3>
+          <p>Animated sequence built in After Effects, focused on clean timing, transitions, and kinetic composition.</p>
+        </div>
+      </div>
+
+      <div class="clip">
+        <div class="clip-monitor">
+          <video src="earth-2056-1.mp4" controls preload="metadata" playsinline></video>
+          <div class="clip-hud">
+            <span class="rec"><span class="rec-dot-sm"></span>CAM 02</span>
+            <span>AI GENERATED</span>
+          </div>
+        </div>
+        <div class="clip-body">
+          <span class="clip-tag">AI Video · Editing</span>
+          <h3>Earth 2056</h3>
+          <p>A futuristic concept video made with AI-generated footage, edited and paced into a cohesive short narrative.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section id="design">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Graphic Design</div>
+        <h2>Framed Prints</h2>
+      </div>
+      <div class="sec-num">STILLS — 03</div>
+    </div>
+
+    <div class="design-grid-stack">
+      <div class="frame-card">
+        <div class="frame-img frame-img-wide">
+          <img src="ferrari-combined.jpg" alt="Ferrari SF90 Stradale poster design and billboard mockup by Ayan Bera">
+        </div>
+        <div class="clip-body">
+          <span class="clip-tag">Poster Design</span>
+          <h3>SF90 Stradale</h3>
+          <p>A three-panel automotive poster spotlighting performance, design, and technology, shown alongside its outdoor billboard application — composed in Photoshop.</p>
+        </div>
+      </div>
+
+      <div class="frame-card">
+        <div class="frame-img frame-img-wide">
+          <img src="environment-1.jpg" alt="World Environment Day poster mockups by Ayan Bera">
+        </div>
+        <div class="clip-body">
+          <span class="clip-tag">Poster Design</span>
+          <h3>World Environment Day</h3>
+          <p>"Together for a greener tomorrow" — an awareness poster staged across desk, easel, and wall display formats.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Toolkit</div>
+        <h2>Timeline Tracks</h2>
+      </div>
+      <div class="sec-num">TRACKS — 03</div>
+    </div>
+
+    <div class="tracks">
+      <div class="track">
+        <div class="track-label">Video Editing</div>
+        <div class="track-clips">
+          <span class="track-clip">Premiere Pro</span>
+          <span class="track-clip">Videography</span>
+          <span class="track-clip">Color &amp; Pacing</span>
+        </div>
+      </div>
+      <div class="track">
+        <div class="track-label">Motion Graphics</div>
+        <div class="track-clips">
+          <span class="track-clip">After Effects</span>
+          <span class="track-clip">Kinetic Type</span>
+          <span class="track-clip">Sound Design Timing</span>
+        </div>
+      </div>
+      <div class="track">
+        <div class="track-label">Graphic Design</div>
+        <div class="track-clips">
+          <span class="track-clip">Photoshop</span>
+          <span class="track-clip">Illustrator</span>
+          <span class="track-clip">Poster &amp; Layout</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Get in touch</div>
+        <h2>Roll Sound</h2>
+      </div>
+      <div class="sec-num">SLATE — 01</div>
+    </div>
+
+    <div class="slate">
+      <div class="slate-inner">
+        <div class="contact-name">Ayan Bera</div>
+        <p class="contact-desc">Available for video editing, motion graphics, and graphic design projects. Send a message to start the take.</p>
+        <div class="slate-row"><span class="k">Phone</span><span class="v"><a href="tel:+917797767077">+91 77977 67077</a></span></div>
+        <div class="slate-row"><span class="k">Email</span><span class="v"><a href="mailto:ayan5bera@gmail.com">ayan5bera@gmail.com</a></span></div>
+        <div class="slate-row"><span class="k">Role</span><span class="v">Video Editor · Motion Graphics Artist</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:36px; display:flex; gap:16px; flex-wrap:wrap;">
+      <a class="button" href="mailto:ayan5bera@gmail.com">✉ Send an Email</a>
+      <a class="button" href="tel:+917797767077">☎ Call Now</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 AYAN BERA — ALL FOOTAGE &amp; DESIGNS ORIGINAL WORK</footer>
+
+<script>
+  const markers = document.querySelectorAll('.marker');
+  const sections = document.querySelectorAll('section[id]');
+
+  markers.forEach(m => {
+    m.addEventListener('click', () => {
+      document.querySelector(m.dataset.target).scrollIntoView({behavior:'smooth'});
+    });
+  });
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        markers.forEach(m => m.classList.remove('active'));
+        const active = document.querySelector(`.marker[data-target="#${entry.target.id}"]`);
+        if(active) active.classList.add('active');
+      }
+    });
+  }, {threshold:0.4});
+
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>
